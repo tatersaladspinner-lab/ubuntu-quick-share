@@ -1,0 +1,56 @@
+[package]
+name = "ubuntu-quick-share"
+version = "0.1.0"
+edition = "2021"
+
+default-run = "ubuntu-quick-share"
+
+[[bin]]
+name = "test_webrtc"
+path = "test_webrtc.rs"
+
+[[bin]]
+name = "signaling_server"
+path = "src/network/signaling/server.rs"
+
+[[bin]]
+name = "test_signaling_client"
+path = "test_signaling_client.rs"
+
+[dependencies]
+# Existing (from your QUICKSTART.md)
+gtk4 = "0.7"
+tokio = { version = "1.35", features = ["full"] }
+
+# WebRTC for cross-network P2P
+webrtc = "0.9.0"              # Main WebRTC implementation
+webrtc-data = "0.8.0"          # Data channel support
+webrtc-ice = "0.9.0"          # ICE/STUN/TURN
+
+# mDNS for device discovery
+mdns-sd = "0.5"
+
+# Signaling server
+tokio-tungstenite = "0.23"     # Async WebSocket
+futures-util = "0.3"           # Stream utilities
+
+# Bytes for WebRTC
+bytes = "1.0"
+
+# Message serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Config directory
+dirs = "5.0"
+
+# Existing
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rand = "0.8"
+

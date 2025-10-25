@@ -1,0 +1,39 @@
+window {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+.title-1 {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.title-2 {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.subtitle {
+    font-size: 0.9em;
+    color: #999999;
+}
+
+.heading {
+    font-weight: 600;
+    font-size: 1.1em;
+}
+
+button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+button.suggested-action {
+    background-color: #2e7d32;
+    color: white;
+}
+
+button.suggested-action:hover {
+    background-color: #388e3c;
+}
