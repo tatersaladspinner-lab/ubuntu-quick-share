@@ -1,6 +1,6 @@
 use crate::types::{Device, MockFile};
 use gtk4::prelude::*;
-use gtk4::{Box, Button, Label, Orientation};
+use gtk4::{Box, Button, Label};
 
 pub fn show_staging_view(
     content_box: &Box,

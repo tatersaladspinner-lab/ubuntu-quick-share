@@ -1,6 +1,6 @@
 use crate::types::{Device, MockFile, TransferStatus};
 use gtk4::prelude::*;
-use gtk4::{Box, Label, ProgressBar, Orientation};
+use gtk4::{Box, Label, ProgressBar};
 
 pub fn show_transfer_view(
     content_box: &Box,

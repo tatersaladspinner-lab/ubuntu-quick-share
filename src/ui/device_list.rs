@@ -1,14 +1,21 @@
 use crate::types::Device;
 use gtk4::prelude::*;
-use gtk4::{Box, Button, Label, Orientation};
+use gtk4::{Box, Button, Label};
 
 pub fn show_device_list(content_box: &Box, devices: Vec<Device>) {
+    // Create a container for the device list with proper margins
+    let device_list_box = Box::new(gtk4::Orientation::Vertical, 8);
+    device_list_box.set_margin_top(16);
+    device_list_box.set_margin_bottom(16);
+    device_list_box.set_margin_start(32);
+    device_list_box.set_margin_end(32);
+
     let title = Label::builder()
         .label("Select a device")
         .css_classes(vec!["title-2"])
         .build();
 
-    content_box.append(&title);
+    device_list_box.append(&title);
 
     for device in devices {
         if device.on_same_network {
@@ -25,7 +32,10 @@ pub fn show_device_list(content_box: &Box, devices: Vec<Device>) {
                 println!("Selected device: {}", device_clone.name);
             });
 
-            content_box.append(&button);
+            device_list_box.append(&button);
         }
     }
+
+    // Add the device list box to the main content box
+    content_box.append(&device_list_box);
 }

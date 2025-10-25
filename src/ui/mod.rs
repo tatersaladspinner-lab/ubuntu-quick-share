@@ -5,3 +5,4 @@ pub mod staging_view;
 pub mod statusbar;
 pub mod transfer_view;
 pub mod error_dialog;
+pub mod styles;

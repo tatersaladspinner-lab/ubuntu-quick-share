@@ -17,6 +17,24 @@ use crate::transfer::simulate_transfer;
 
 const APP_ID: &str = "com.ubuntu.quickshare";
 
+fn load_external_css() {
+    let provider = gtk4::CssProvider::new();
+
+    // Try to load from resources directory
+    if let Ok(css_data) = std::fs::read_to_string("resources/style.css") {
+        provider.load_from_data(&css_data);
+
+        gtk4::style_context_add_provider_for_display(
+            &gtk4::gdk::Display::default().unwrap(),
+            &provider,
+            gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+        println!("✅ Loaded external CSS from resources/style.css");
+    } else {
+        eprintln!("⚠️  Could not load resources/style.css");
+    }
+}
+
 fn main() {
     let app = Application::builder()
         .application_id(APP_ID)
@@ -27,19 +45,23 @@ fn main() {
 }
 
 fn build_ui(app: &Application) {
-    // 1. Load configuration
+    // 1. Load CSS styles first
+    ui::styles::load_styles();
+    load_external_css();
+
+    // 2. Load configuration
     let config = config::AppConfig::load().unwrap_or_else(|_| {
         eprintln!("Failed to load config, using defaults");
         config::AppConfig::test_config()
     });
 
-    // 2. Create message channel
+    // 3. Create message channel
     let (message_tx, message_rx) = messages::create_channel();
 
-    // 3. Initialize state with config
+    // 4. Initialize state with config
     let state = Rc::new(RefCell::new(AppState::new(message_tx.clone())));
 
-    // 4. Create simple window for now
+    // 5. Create app window with widget holders
     let window = ApplicationWindow::builder()
         .application(app)
         .title("Quick Share")
@@ -47,10 +69,42 @@ fn build_ui(app: &Application) {
         .default_height(700)
         .build();
 
-    let content_box = Box::new(Orientation::Vertical, 0);
+    let content_box = Box::new(Orientation::Vertical, 12);
+    content_box.set_margin_top(8);
+    content_box.set_margin_bottom(8);
+    content_box.set_margin_start(8);
+    content_box.set_margin_end(8);
     window.set_child(Some(&content_box));
 
-    // 5. Start device discovery
+    // Add header
+    let header = ui::header::create_header();
+    content_box.append(&header);
+
+    // Add file selector
+    ui::file_selector::show_file_selector(&content_box, state.clone());
+
+    // Add device list with some mock devices for testing
+    let mock_devices = vec![
+        types::Device {
+            id: "device1".to_string(),
+            name: "John's Phone".to_string(),
+            device_type: types::DeviceType::Phone,
+            on_same_network: true,
+        },
+        types::Device {
+            id: "device2".to_string(),
+            name: "Sarah's Laptop".to_string(),
+            device_type: types::DeviceType::Laptop,
+            on_same_network: true,
+        },
+    ];
+    ui::device_list::show_device_list(&content_box, mock_devices);
+
+    // Add status bar
+    let status_bar = ui::statusbar::create_status_bar();
+    content_box.append(&status_bar);
+
+    // 6. Start device discovery
     let discovery = DeviceDiscovery::new(message_tx.clone()).unwrap();
     if let Err(e) = discovery.register_self("My Computer") {
         eprintln!("Failed to register self: {}", e);
@@ -59,12 +113,12 @@ fn build_ui(app: &Application) {
         eprintln!("Failed to start discovery: {}", e);
     }
 
-    // 6. Initialize networking
+    // 7. Initialize networking
     let transport_manager = Rc::new(RefCell::new(
         TransportManager::new(&config)
     ));
 
-    // 7. Start message processing loop
+    // 8. Start message processing loop
     setup_message_loop(message_rx, state, &content_box, transport_manager);
 
     window.present();

@@ -1,7 +1,6 @@
 // src/network/transport_manager.rs
 use crate::types::Device;
 use crate::config::AppConfig;
-use anyhow::Result;
 
 #[derive(Debug, Clone, Copy)]
 pub enum TransportMethod {
